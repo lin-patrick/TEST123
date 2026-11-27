@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Sheet 線上編輯</title>
+<style>
+  body{font-family:system-ui,"Microsoft JhengHei",sans-serif;margin:0;background:#f4f6f8;color:#222}
+  header{background:#1f4e79;color:#fff;padding:14px 20px;font-size:18px}
+  .wrap{max-width:900px;margin:20px auto;padding:0 12px}
+  .tabs button{padding:8px 18px;border:0;background:#dde4ea;cursor:pointer;border-radius:6px 6px 0 0;font-size:15px}
+  .tabs button.active{background:#fff;font-weight:bold}
+  .card{background:#fff;padding:14px;border-radius:0 6px 6px 6px;box-shadow:0 1px 4px #0002}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #ccd;padding:4px}
+  th{background:#eef2f6;text-align:left}
+  td input{width:100%;box-sizing:border-box;border:0;padding:6px;font-size:14px;background:transparent}
+  td input:focus{outline:2px solid #4a90d9;background:#fff}
+  .bar{margin:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button.b{padding:7px 14px;border:0;border-radius:5px;cursor:pointer;color:#fff;background:#2e7d32;font-size:14px}
+  button.b.add{background:#1f6fb5} button.b.del{background:#c62828;padding:4px 10px}
+  #msg{font-size:14px;color:#555} .dirty{color:#c62828;font-weight:bold}
+</style>
+</head>
+<body>
+<header>📋 CELL 資料維護(Google Sheet 後端)</header>
+<div class="wrap">
+  <div class="tabs">
+    <button id="tab-work"  class="active" onclick="switchTab('work')">Work Area / Suppliers</button>
+    <button id="tab-trade" onclick="switchTab('trade')">Trade / 報價工種</button>
+  </div>
+  <div class="card">
+    <div class="bar">
+      <input id="search" placeholder="🔍 搜尋..." oninput="render()" style="padding:6px;width:200px">
+      <button class="b add" onclick="addRow()">＋ 新增一列</button>
+      <button class="b" onclick="save()">💾 儲存到 Google Sheet</button>
+      <button class="b" style="background:#666" onclick="load()">↻ 重新載入</button>
+      <span id="msg"></span>
+    </div>
+    <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+  </div>
+</div>
+
+<script>
+// ====== 只要改這兩行 ======
+const API   = 'https://script.google.com/macros/s/AKfycbxZkzrRyz4ygGxfF-LCta0AvSNx_rn-BuyhoFPTXfw/dev';  // Apps Script 部署後的網址
+const TOKEN = 'test123';                                          // 與 Code.gs 相同
+// ==========================
+
+let current = 'work';
+let header = [];
+let rows = [];
+let dirty = false;
+
+const $ = id => document.getElementById(id);
+function msg(t, d){ $('msg').innerHTML = d ? `<span class="dirty">${t}</span>` : t; }
+
+function switchTab(t){
+  if (dirty && !confirm('尚未儲存,確定切換?')) return;
+  current = t;
+  $('tab-work').classList.toggle('active', t==='work');
+  $('tab-trade').classList.toggle('active', t==='trade');
+  load();
+}
+
+async function load(){
+  msg('載入中...');
+  try{
+    const r = await fetch(`${API}?table=${current}&token=${encodeURIComponent(TOKEN)}`);
+    const d = await r.json();
+    if(!d.ok) throw new Error(d.error);
+    header = d.header; rows = d.rows; dirty = false;
+    render(); msg(`已載入 ${rows.length} 筆`);
+  }catch(e){ msg('❌ 載入失敗: '+e.message); }
+}
+
+function render(){
+  $('thead').innerHTML = '<tr><th style="width:40px">#</th>' + header.map(h=>`<th>${h}</th>`).join('') + '<th style="width:60px">刪除</th></tr>';
+  const q = $('search').value.trim().toLowerCase();
+  $('tbody').innerHTML = rows.map((r,i)=>{
+    if(q && !r.join(' ').toLowerCase().includes(q)) return '';
+    return `<tr><td>${i+1}</td>` +
+      r.map((c,j)=>`<td><input value="${esc(c)}" oninput="edit(${i},${j},this.value)"></td>`).join('') +
+      `<td><button class="b del" onclick="delRow(${i})">✕</button></td></tr>`;
+  }).join('');
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function edit(i,j,v){ rows[i][j]=v; dirty=true; msg('有未儲存的修改',true); }
+function addRow(){ rows.push(header.map(()=> '')); dirty=true; render(); msg('已新增(記得按儲存)',true);
+  setTimeout(()=>{const t=document.querySelectorAll('#tbody tr:last-child input')[0]; t&&t.focus();},0); }
+function delRow(i){ if(!confirm(`刪除第 ${i+1} 列?`)) return; rows.splice(i,1); dirty=true; render(); msg('已刪除(記得按儲存)',true); }
+
+async function save(){
+  msg('儲存中...');
+  try{
+    // text/plain 可避免 CORS 預檢(preflight)
+    const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({token:TOKEN,table:current,rows:rows.filter(r=>r.some(c=>String(c).trim()!==''))})});
+    const d = await r.json();
+    if(!d.ok) throw new Error(d.error);
+    dirty=false; msg(`✅ 已儲存 ${d.count} 筆`); await load();
+  }catch(e){ msg('❌ 儲存失敗: '+e.message); }
+}
+
+window.addEventListener('beforeunload',e=>{ if(dirty){e.preventDefault();e.returnValue='';} });
+load();
+</script>
+</body>
+</html>
