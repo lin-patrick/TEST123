@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>美國設備租賃 英中對照查表</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--ac:#d9730d;--bd:#e2e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#232321;--tx:#f1f0ea;--mu:#a09f97;--ac:#f0953a;--bd:#3a3935;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--card:#232321;--tx:#f1f0ea;--mu:#a09f97;--ac:#f0953a;--bd:#3a3935;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 16px;font-size:.9rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+input{flex:1 1 220px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.ic{font-size:2.2rem;line-height:1}.en{font-weight:600;margin-top:6px}.zh{color:var(--ac);font-weight:600}.nt{color:var(--mu);font-size:.82rem;margin-top:4px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd);font-size:.92rem;vertical-align:top}th{color:var(--mu);font-weight:600}
+h2{font-size:1.1rem;margin:28px 0 10px}.empty{color:var(--mu);padding:20px 0}.b2{background:var(--mu)!important}.bd{font-size:.7rem;background:var(--ac);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle;font-weight:600}.ipa{color:var(--mu);font-family:"Noto Sans","Segoe UI","Lucida Sans Unicode",sans-serif;font-size:.85rem;margin-top:2px}.sp{display:flex;gap:6px;margin-top:8px}.sp button,td button{padding:4px 10px;font-size:.78rem;border-radius:8px}td button{margin-top:4px}
+</style></head><body><main>
+<h1>🏗️ 美國設備租賃 英中對照查表</h1>
+<p class="sub">參考 Sunbelt Rentals、NLT 等租賃公司常見品項。圖示為示意符號,非實物照片。</p>
+<div class="bar"><input id="q" type="search" placeholder="搜尋英文或中文,例如 lift、挖、generator…"><button id="ob" type="button">⭐ 只看租過的</button><button id="ob2" type="button">🧰 只看耗材/工具</button></div>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+<h2>📄 租賃條款與工會用語</h2>
+<div class="tw"><table><thead><tr><th>English</th><th>中文</th><th>說明</th></tr></thead><tbody id="terms"></tbody></table></div>
+<h2>🔤 發票縮寫與品牌解碼</h2>
+<div class="tw"><table><thead><tr><th>縮寫</th><th>英文全文與音標</th><th>中文</th></tr></thead><tbody id="specs"></tbody></table></div>
+</main>
+<script>
+const D=[
+["高空作業與升降","Scissor Lift","剪式高空作業平台","✂️","垂直升降,適合室內平整地面"],
+["高空作業與升降","Articulating Boom Lift","曲臂式高空作業平台","🦾","可繞過障礙物"],
+["高空作業與升降","Telescopic Boom Lift","直臂式高空作業平台","📏","水平延伸距離長"],
+["高空作業與升降","Vertical Mast Lift","垂直桅桿升降機","🪜","窄小空間用,常見 15–40 ft"],
+["高空作業與升降","Telehandler","伸縮臂叉裝車","🏗️","又稱 Lull / Reach Forklift"],
+["物料搬運","Forklift","堆高機 / 叉車","🚜","依載重(lbs)與揚程選擇"],
+["物料搬運","Rough Terrain Forklift","越野堆高機","🚜","工地泥地、碎石地使用"],
+["物料搬運","Pallet Jack","手動拖板車","🛒","搬運棧板"],
+["物料搬運","Hand Truck / Dolly","手推車","🛒","小型貨物搬運"],
+["物料搬運","Chain Hoist","手拉鏈條吊車","⛓️","吊掛重物"],
+["物料搬運","Mobile Crane","移動式起重機","🏗️","常需持證操作員"],
+["物料搬運","Flatbed Truck","平板貨車(板車)","🚛","載運機具、鋼材等大型貨物"],
+["物料搬運","Air Skates","氣墊搬運滑板","🛼","以壓縮空氣形成氣膜,移動重機械,需搭配空壓機"],
+["土方機具","Skid Steer Loader","滑移式裝載機(山貓)","🚜","Bobcat 為常見品牌"],
+["土方機具","Compact Track Loader","履帶式裝載機","🚜","軟地或泥地抓地力佳"],
+["土方機具","Mini Excavator","小型挖掘機(怪手)","⛏️","Mini Ex,可選橡膠履帶"],
+["土方機具","Backhoe Loader","挖掘裝載機","⛏️","前鏟後挖"],
+["土方機具","Bulldozer / Dozer","推土機","🚧","整地、推土"],
+["土方機具","Wheel Loader","輪式裝載機","🚜","大量裝載土石"],
+["土方機具","Site Dumper","工地自卸車","🚚","短距離運土"],
+["夯實與混凝土","Plate Compactor","平板夯實機","🧱","壓實碎石、瀝青"],
+["夯實與混凝土","Jumping Jack (Rammer)","蛙式夯實機","🐸","溝渠、窄處夯實"],
+["夯實與混凝土","Smooth Drum Roller","光輪壓路機","🛞","路面壓實"],
+["夯實與混凝土","Concrete Mixer","混凝土攪拌機","🌀","小量現場拌料"],
+["夯實與混凝土","Concrete Saw","混凝土切割機","🪚","切縫、切割路面"],
+["夯實與混凝土","Power Trowel","混凝土抹光機","🧽","地坪整平"],
+["夯實與混凝土","Concrete Vibrator","混凝土震動棒","📳","排除氣泡"],
+["夯實與混凝土","Jackhammer / Breaker","破碎機(風鎬)","🔨","打碎混凝土"],
+["電力與空氣","Generator","發電機","⚡","注意 kW / kVA 與電壓"],
+["電力與空氣","Light Tower","照明塔","💡","夜間施工照明"],
+["電力與空氣","Air Compressor","空氣壓縮機","💨","CFM / PSI 為規格重點"],
+["電力與空氣","Welder","電焊機","🔥","Stick / MIG / TIG"],
+["電力與空氣","Pressure Washer","高壓清洗機","🚿","PSI / GPM"],
+["泵與環境控制","Trash Pump","污水泵","💧","可抽含雜質水"],
+["泵與環境控制","Dehumidifier","除濕機","🌫️","水災修復常用"],
+["泵與環境控制","Air Mover","風扇(吹乾機)","🌬️","配合除濕使用"],
+["泵與環境控制","Portable Heater","可攜式暖風機","♨️","冬季施工"],
+["工地設施","Scaffolding","鷹架","🧱","含 Frame、Plank、Guardrail"],
+["工地設施","Trench Shoring","溝渠支撐","🕳️","挖溝安全設備"],
+["工地設施","Temporary Fence","臨時圍籬","🚧","工地圍欄"],
+["工地設施","Portable Toilet","流動廁所","🚻","簡稱 Porta-Potty"],
+["工地設施","Dumpster / Roll-off","廢料箱","🗑️","按容量(碼 yd)租"],
+["高空作業與升降","Electric Scissor Lift","電動剪式高空作業平台(26–32 ft)","✂️","JLG ES2632 / R4045、Skyjack 3226 / 3219 / 4732、Genie GS3232、Snorkel S3226E",1],
+["高空作業與升降","Micro Scissor Lift","微型剪式升降機(19 ft)","✂️","Skyjack 3219M",1],
+["高空作業與升降","Narrow Scissor Lift","窄型剪式升降機(40–44 ft)","✂️","窄通道用電動型",1],
+["高空作業與升降","Semi-Rough-Terrain Scissor Lift","半越野剪式升降機(25–27 ft)","✂️","發票寫 ERT SEMI-RT",1],
+["高空作業與升降","Narrow Articulating Boom Lift","窄型電動曲臂高空作業車(40–45 ft)","🦾","JLG E400AJPN / E450AJ",1],
+["高空作業與升降","Propane Boom Lift","液化氣曲臂高空作業車(45 ft)","🦾","Genie 45/25,丙烷與汽油",1],
+["高空作業與升降","Push-Around Personnel Lift","推動式人員升降機(30 ft)","🪜","JLG 30AM-DC;另有 30 ft 單人推式 Manlift",1],
+["高空作業與升降","Material Lift","物料升降機(20 ft)","📦","Genie SLA20,吊運材料",1],
+["物料搬運","Propane Forklift","液化氣堆高機","🚜","Toyota 6K、Hyster 15K、Clark、UniCarriers;LP 加氣另收處理費",1],
+["物料搬運","Dual-Fuel Forklift","雙燃料堆高機","🚜","Hoist、Versa Lift 40/60",1],
+["物料搬運","Diesel Pneumatic Forklift","柴油充氣輪堆高機","🚜","Hyundai 160D-9,全罩駕駛室",1],
+["物料搬運","Walkie Stacker","步行式電動堆高機","🛒","Hyster 4K",1],
+["物料搬運","Machinery Boom","機械吊臂(堆高機附件)","🏗️","40/60 規格,掛在貨叉上吊重物",1],
+["物料搬運","Carry Deck Crane","載台式起重機(15 ton / 30,000 lb)","🏗️","Broderson IC-200-3J,可搭配 Jib 吊臂",1],
+["物料搬運","Crane Jib","起重機吊臂(副臂)","🏗️","加長吊臂,30,000 lb 級",1],
+["物料搬運","Golf Cart (Flatbed)","高爾夫球車(平板型)","🛺","Club Car 700 Flatbed,工地短程運料",1],
+["物料搬運","Off-Road Electric Cart","越野電動車(4 人座)","🛺","2WD 電動",1],
+["電力與空氣","LED Light Tower","LED 照明車(4000 W 等效)","💡","發票寫 Light Car,租過數量最多",1],
+["電力與空氣","Diesel Air Compressor","柴油空壓機(185 CFM / 125 PSI)","💨","另租 3/4 in × 50 ft 軟管",1],
+["電力與空氣","Air Compressor Hose","空壓機軟管","💨","3/4 in × 50 ft",1],
+["電力與空氣","Propane Cylinder","丙烷鋼瓶(33 lb)","🔥","可另付充填費",1],
+["電力與空氣","Welder (Propane)","丙烷驅動焊機","🔥","Miller Bobcat 265",1],
+["電力與空氣","250 Amp CC/CV LP Welder","250 安培液化氣焊機","🔥","恆流 / 恆壓兩種模式",1],
+["電力與空氣","Stick/TIG Welder","手焊/氬焊兩用焊機","🔥","115/230 V",1],
+["電力與空氣","Welding Accessories","焊接配件","🔧","焊接線 50 ft、接地夾、焊條夾、TIG 焊槍、氬氣軟管、氣體流量計",1],
+["測量與安全","Theodolite","經緯儀","📐","Leica TH12",1],
+["測量與安全","Self-Retracting Lifeline","自動收縮式安全繩(30 ft)","🪢","高處作業防墜",1],
+["測量與安全","Horizontal Lifeline","水平救命索(100 ft)","🪢","拉設水平防墜繩",1],
+["測量與安全","Drip Cover","防滴蓋布(96×120 in)","🧻","可現場裁切 Cut-to-Fit",1],
+["物料搬運","Burden Carrier (Electric)","電動工地載貨車(2 人座)","🛺","4 輪電動;發票寫 CART BURDEN,附 IC# 資產編號",1],
+["物料搬運","Diesel Carry Deck Crane","柴油載台式起重機(30,000 lb / 50 ft)","🏗️","比 15 ton 型更大",1],
+["物料搬運","Dual-Fuel Carry Deck Crane","雙燃料載台式起重機(18,000 lb / 30 ft)","🏗️","型號 IC803J,含預防性保養",1],
+["物料搬運","Toe Jack (Hydraulic)","油壓趾式千斤頂(20 ton)","🔧","Enerpac SOH236",1],
+["物料搬運","Hydraulic Pump (Electric)","電動油壓泵浦","🔧","Enerpac ZU4308PB,配 10 ft 油壓軟管",1],
+["物料搬運","Air Float Caster","氣浮式搬運滑輪(Air Skate)","🛼","損壞紀錄:氣囊破洞",1],
+["電力與空氣","Towable Air Compressor","拖曳式空壓機(375–425 CFM)","💨","配 3/4 in × 50 ft、300 PSI 軟管",1],
+["電力與空氣","Argon Cylinder (Rental)","氬氣鋼瓶租賃(大型 300)","🧪","CGA 580;租瓶費與氣體費分開計",1],
+["電力與空氣","Propane Cylinder (Rental)","丙烷鋼瓶租賃(33 lb)","🔥","CGA 790;你清單中次數最多的租賃項目",1],
+["工地設施","Intrinsically Safe Radio","本質安全型對講機(R7)","📻","含 6 孔充電座、麥克風、腰夾、電池",1],
+["工地設施","Standard Shipping Container","標準貨櫃(20 ft)","📦","附 Container Guard 鎖具,各櫃鑰匙不同",1],
+["工地設施","Industrial Fan","工業風扇(42 in)","🌬️","12,500 / 16,800 CFM",2],
+["鑽頭與切削工具","Rebar Cutting Drill Bit","鋼筋切斷鑽頭(SDS-Plus)","🔩","1/2 – 1-1/8 in;Hilti TE-C 為鋼筋切斷器",2],
+["鑽頭與切削工具","Masonry Drill Bit (SDS)","混凝土碳化鎢鑽頭","🔩","SDS-Plus / SDS-Max;Hilti TE-CX、TE-YX、MX4",2],
+["鑽頭與切削工具","Core Bit","取芯鑽頭","🔩","1 in、1-1/8 in × 12 in;Hilti SPX-T",2],
+["鑽頭與切削工具","HSS Drill Bit","高速鋼鑽頭","🔩","Gold Oxide / Black Oxide,公制 4.2、8.5 mm",2],
+["鑽頭與切削工具","Tap","絲攻(攻牙器)","🔩","M5、M6、M8、M16;Taper / Bottoming",2],
+["鑽頭與切削工具","Reamer","鉸刀(對孔用)","🔩","1.0000 in × 0.5938 in",2],
+["鑽頭與切削工具","Abrasive Wheel","砂輪與切割片","💿","Cut-off、Grinding Type 27、Flap Disc、Diamond Cup Wheel、12 in 96 齒鋸片",2],
+["手工具","Combination Wrench","複合扳手(梅花開口)","🔧","公制 10–43 mm",2],
+["手工具","Socket Set","套筒組","🔧","1/4、3/8、1/2、1 in 驅動;含衝擊套筒",2],
+["手工具","Hand Ratchet","棘輪扳手","🔧","3/8 in 驅動",2],
+["手工具","Ball Peen Hammer","圓頭鎚","🔨","24 oz;另有 Center Punch 中心衝",2],
+["測量與標記","Tape Measure","長捲尺(200 ft / 60 m)","📏","Lufkin 50 m 型",2],
+["測量與標記","Permanent Marker","油性記號筆","🖊️","黑 / 紅,12 支裝",2],
+["測量與標記","Marking Chalk","標記粉筆與標線漆","🖍️","含倒噴式標線漆與標線輪",2],
+["吊掛與索具","Hoist Ring","吊環(M20)","⛓️","4,850 lb",2],
+["吊掛與索具","Eyebolt","吊環螺栓","⛓️","1/2-13、5/8-11",2],
+["吊掛與索具","Nylon Web Sling","尼龍扁平吊帶","⛓️","1 in 寬,2–8 ft",2],
+["吊掛與索具","Lever Chain Hoist","手搬式鏈條葫蘆(550 lb)","⛓️","",2],
+["吊掛與索具","Lifting Magnet","吊運磁鐵(1,000 lb)","🧲","",2],
+["吊掛與索具","Cable Lockout","纜繩式上鎖掛籤","🔒","LOTO 能源隔離用",2],
+["焊材與氣體","MIG Welding Wire","MIG 焊絲(ER309L)","🔥","0.030 in,10 lb",2],
+["焊材與氣體","Welding Electrode","焊條(E309L-17)","🔥","3/32 in × 12 in",2],
+["焊材與氣體","Welding Blanket","焊接防火毯","🔥","玻纖加丙烯酸塗層",2],
+["電池與電動工具","Battery and Charger","電池與充電器","🔋","Milwaukee M18、DeWalt 20V",2],
+["電池與電動工具","Alkaline Battery","鹼性電池(AA / AAA)","🔋","24 顆裝",2],
+["電池與電動工具","Cordless Impact Wrench","充電式衝擊扳手","🔧","M18 1/2 in",2],
+["電池與電動工具","Tripod Work Light","三腳架工作燈","💡","LED,18 V / 20 V",2],
+["清潔與耗材","Trash Bag","垃圾袋(55 gal)","🗑️","",2],
+["清潔與耗材","Dust Bag","集塵袋 / 濾袋","🧹","DeWalt、Hilti 吸塵器用",2],
+["清潔與耗材","Cleaning Brush","清孔刷 / 管刷","🧹","Hilti HIT-RB,植筋鑽孔清潔用",2],
+["清潔與耗材","Rags and Towels","抹布與清潔巾","🧽","50 lb 箱裝",2],
+["安全防護","Earplugs","耳塞","🎧","NRR 32 dB",2],
+["安全防護","Cut-Resistant Gloves","防割手套(ANSI A4)","🧤","尺寸 7–9",2],
+["安全防護","Barricade Tape","警戒帶","🚧","黃 Caution / 紅 Danger,3 in × 1,000 ft",2],
+["安全防護","Fire Extinguisher","滅火器(ABC)","🧯","10A:120B:C",2],
+["安全防護","First Aid Kit","急救包","🩹","",2],
+["安全防護","Eyewash Station","洗眼器","👁️","單次式 2 × 16 oz",2],
+["管件五金與油品","Pipe Fitting","管件接頭","🔩","NPT / NPTF、Hex Bushing",2],
+["管件五金與油品","Quick-Disconnect Coupling","快速接頭","🔩","空氣管路 1/8、1/4 NPT",2],
+["管件五金與油品","Thread Sealant Tape","螺紋密封膠帶(PTFE)","🧻","",2],
+["管件五金與油品","Anti-Seize Compound","防咬合潤滑膏","🛢️","食品級",2],
+["管件五金與油品","Cutting Oil","切削油","🛢️","",2],
+["管件五金與油品","Extension Cord","延長線(12/3 SJTW)","🔌","50 ft",2],
+["管件五金與油品","Dyed Diesel","染色柴油(非道路用)","⛽","另有 DEF 尿素液",2],
+["管件五金與油品","Bottled Water","瓶裝水(24 瓶/箱)","💧","",2]
+];
+const T=[
+["Daily / Weekly / 4-Week Rate","日 / 週 / 四週租金","常見計價單位,四週價通常最划算"],
+["Delivery & Pickup","送貨與取貨","運費另計"],
+["Damage Waiver","損壞免責費","租金的一定比例,可減少損壞賠償"],
+["Security Deposit","押金",""],
+["Certificate of Insurance (COI)","保險證明","許多公司要求承租方提供"],
+["Fuel Charge","燃料費","還機時未加滿油會被收取"],
+["Cleaning Fee","清潔費","機具過髒時收取"],
+["Operator Certification","操作員證照","升降機、起重機等常需要"],
+["Union (Local) / IUOE","工會 / 國際操作工程師工會","部分工地要求工會操作員"],
+["Union Operator / Operating Engineer","工會操作員","開挖掘機、起重機等重機具的人員"],
+["Prevailing Wage","現行工資標準","公共工程常適用"],
+["Jurisdiction","工種管轄權","哪個工會負責哪類工作"],
+["Rental Agreement","租賃合約",""],
+["Hour Meter","運轉時數表","超時另計"],
+["Capacity (lbs)","載重量(磅)","1 lb ≈ 0.454 kg"],
+["Freight Out / Freight In","出貨運費 / 回貨運費","Out 是送到工地,In 是運回"],
+["Tolls","過路費","運輸途中實報實銷"],
+["Fuel Surcharge","燃油附加費","隨運費計收"],
+["Permits (IDOT / Tollway / Kankakee)","超限運輸許可費","伊利諾州運輸局、收費公路、坎卡基地區"],
+["LP Service Handling Fee","液化氣處理費","租用 LP 機具時收取"],
+["Environ/Hazmat/Disposal Fee","環保 / 危險物 / 廢棄處理費",""],
+["Transportation Surcharge","運輸附加費",""],
+["Delivery Charge / Pickup Charge","送貨費 / 取貨費",""],
+["Tractor Driver RT","拖車司機運輸費(來回)","RT = Round Trip,附工單 Ticket 編號"],
+["Ticket #","工單編號",""],
+["Union Walk-Out","工會罷工離場","發票出現過:任務因工會罷工取消"],
+["CSTAX","當地租賃稅","發票註明 Countryside rental fee 1%"],
+["DLPKSRCHG","發票附加費代碼","疑為送取貨相關附加費,請向租賃公司確認"],
+["Fuel Convenience Charge","加油代辦費","還機時由租賃公司代為加油"],
+["Customer Responsibility Billing","客戶責任計費",""],
+["Propane Refill","丙烷充填費",""],
+["Hauling Charges","拖運費","含運送、等待時間、過路費、許可"],
+["Refuel Service Fee","加油服務費","還機沒加滿油時收取"],
+["Missing Keys","遺失鑰匙費",""],
+["Preventative Maintenance","預防性保養",""],
+["Environment Fee (1.9%)","環境費(1.9%)","按租金比例收取"],
+["Delivery Flat Fee / Fuel Charge Flat / Hazmat Charge","送貨固定費 / 燃料固定費 / 危險物處理費","Airgas 鋼瓶配送常見三合一收費"],
+["Shipping","運費(購買耗材)","耗材訂單的寄送費"],
+["Safety Supervisor OT","安全督導加班費","週間超過 40 小時或假日"]
+];
+let only=false,only2=false;
+const P={"Burden Carrier (Electric)":"/ˈbɝːdən ˈkæriɚ/ · /ɪˈlɛktrɪk/","Diesel Carry Deck Crane":"/ˈdiːzəl ˈkæri dɛk kreɪn/","Dual-Fuel Carry Deck Crane":"/ˈduːəl ˈfjuːəl ˈkæri dɛk kreɪn/","Toe Jack (Hydraulic)":"/toʊ dʒæk/ · /haɪˈdrɔːlɪk/","Hydraulic Pump (Electric)":"/haɪˈdrɔːlɪk pʌmp/","Air Float Caster":"/ɛr floʊt ˈkæstɚ/","Towable Air Compressor":"/ˈtoʊəbəl ɛr kəmˈprɛsɚ/","Argon Cylinder (Rental)":"/ˈɑːrɡɑːn ˈsɪlɪndɚ/ · /ˈrɛntəl/","Propane Cylinder (Rental)":"/ˈproʊpeɪn ˈsɪlɪndɚ/ · /ˈrɛntəl/","Intrinsically Safe Radio":"/ɪnˈtrɪnsɪkli seɪf ˈreɪdioʊ/","Standard Shipping Container":"/ˈstændɚd ˈʃɪpɪŋ kənˈteɪnɚ/","Industrial Fan":"/ɪnˈdʌstriəl fæn/","Rebar Cutting Drill Bit":"/ˈriːbɑːr ˈkʌtɪŋ drɪl bɪt/","Masonry Drill Bit (SDS)":"/ˈmeɪsənri drɪl bɪt/","Core Bit":"/kɔːr bɪt/","HSS Drill Bit":"/eɪtʃ ɛs ɛs drɪl bɪt/","Tap":"/tæp/","Reamer":"/ˈriːmɚ/","Abrasive Wheel":"/əˈbreɪsɪv wiːl/","Combination Wrench":"/ˌkɑːmbɪˈneɪʃən rɛntʃ/","Socket Set":"/ˈsɑːkɪt sɛt/","Hand Ratchet":"/hænd ˈrætʃɪt/","Ball Peen Hammer":"/bɔːl piːn ˈhæmɚ/","Tape Measure":"/teɪp ˈmɛʒɚ/","Permanent Marker":"/ˈpɝːmənənt ˈmɑːrkɚ/","Marking Chalk":"/ˈmɑːrkɪŋ tʃɔːk/","Hoist Ring":"/hɔɪst rɪŋ/","Eyebolt":"/ˈaɪboʊlt/","Nylon Web Sling":"/ˈnaɪlɑːn wɛb slɪŋ/","Lever Chain Hoist":"/ˈlɛvɚ tʃeɪn hɔɪst/","Lifting Magnet":"/ˈlɪftɪŋ ˈmæɡnət/","Cable Lockout":"/ˈkeɪbəl ˈlɑːkaʊt/","MIG Welding Wire":"/mɪɡ ˈwɛldɪŋ waɪr/","Welding Electrode":"/ˈwɛldɪŋ ɪˈlɛktroʊd/","Welding Blanket":"/ˈwɛldɪŋ ˈblæŋkɪt/","Battery and Charger":"/ˈbætəri ænd ˈtʃɑːrdʒɚ/","Alkaline Battery":"/ˈælkəlaɪn ˈbætəri/","Cordless Impact Wrench":"/ˈkɔːrdləs ˈɪmpækt rɛntʃ/","Tripod Work Light":"/ˈtraɪpɑːd wɝːk laɪt/","Trash Bag":"/træʃ bæɡ/","Dust Bag":"/dʌst bæɡ/","Cleaning Brush":"/ˈkliːnɪŋ brʌʃ/","Rags and Towels":"/ræɡz ænd ˈtaʊəlz/","Earplugs":"/ˈɪrplʌɡz/","Cut-Resistant Gloves":"/kʌt rɪˈzɪstənt ɡlʌvz/","Barricade Tape":"/ˈbærɪkeɪd teɪp/","Fire Extinguisher":"/ˈfaɪɚ ɪkˈstɪŋɡwɪʃɚ/","First Aid Kit":"/fɝːst eɪd kɪt/","Eyewash Station":"/ˈaɪwɑːʃ ˈsteɪʃən/","Pipe Fitting":"/paɪp ˈfɪtɪŋ/","Quick-Disconnect Coupling":"/kwɪk ˌdɪskəˈnɛkt ˈkʌplɪŋ/","Thread Sealant Tape":"/θrɛd ˈsiːlənt teɪp/","Anti-Seize Compound":"/ˌænti siːz ˈkɑːmpaʊnd/","Cutting Oil":"/ˈkʌtɪŋ ɔɪl/","Extension Cord":"/ɪkˈstɛnʃən kɔːrd/","Dyed Diesel":"/daɪd ˈdiːzəl/","Bottled Water":"/ˈbɑːtəld ˈwɔːtɚ/","Hauling Charges":"/ˈhɔːlɪŋ ˈtʃɑːrdʒɪz/","Refuel Service Fee":"/riːˈfjuːəl ˈsɝːvɪs fiː/","Missing Keys":"/ˈmɪsɪŋ kiːz/","Preventative Maintenance":"/prɪˈvɛntətɪv ˈmeɪntənəns/","Environment Fee (1.9%)":"/ɪnˈvaɪrənmənt fiː/","Delivery Flat Fee / Fuel Charge Flat / Hazmat Charge":"/dɪˈlɪvəri flæt fiː/ · /ˈfjuːəl tʃɑːrdʒ flæt/ · /ˈhæzmæt tʃɑːrdʒ/","Shipping":"/ˈʃɪpɪŋ/","Safety Supervisor OT":"/ˈseɪfti ˈsuːpɚvaɪzɚ oʊ tiː/","Electric Scissor Lift":"/ɪˈlɛktrɪk ˈsɪzɚ lɪft/","Micro Scissor Lift":"/ˈmaɪkroʊ ˈsɪzɚ lɪft/","Narrow Scissor Lift":"/ˈnæroʊ ˈsɪzɚ lɪft/","Semi-Rough-Terrain Scissor Lift":"/ˈsɛmi rʌf təˈreɪn ˈsɪzɚ lɪft/","Narrow Articulating Boom Lift":"/ˈnæroʊ ɑːrˈtɪkjəleɪtɪŋ buːm lɪft/","Propane Boom Lift":"/ˈproʊpeɪn buːm lɪft/","Push-Around Personnel Lift":"/pʊʃ əˈraʊnd ˌpɝːsəˈnɛl lɪft/","Material Lift":"/məˈtɪriəl lɪft/","Propane Forklift":"/ˈproʊpeɪn ˈfɔːrklɪft/","Dual-Fuel Forklift":"/ˈduːəl ˈfjuːəl ˈfɔːrklɪft/","Diesel Pneumatic Forklift":"/ˈdiːzəl nuːˈmætɪk ˈfɔːrklɪft/","Walkie Stacker":"/ˈwɔːki ˈstækɚ/","Machinery Boom":"/məˈʃiːnəri buːm/","Carry Deck Crane":"/ˈkæri dɛk kreɪn/","Crane Jib":"/kreɪn dʒɪb/","Golf Cart (Flatbed)":"/ɡɑːlf kɑːrt/ · /ˈflætbɛd/","Off-Road Electric Cart":"/ɔːf roʊd ɪˈlɛktrɪk kɑːrt/","LED Light Tower":"/ˌɛl iː ˈdiː laɪt ˈtaʊɚ/","Diesel Air Compressor":"/ˈdiːzəl ɛr kəmˈprɛsɚ/","Air Compressor Hose":"/ɛr kəmˈprɛsɚ hoʊz/","Propane Cylinder":"/ˈproʊpeɪn ˈsɪlɪndɚ/","Welder (Propane)":"/ˈwɛldɚ/ · /ˈproʊpeɪn/","250 Amp CC/CV LP Welder":"/tuː ˈhʌndrəd ˈfɪfti æmp siː siː siː viː ɛl piː ˈwɛldɚ/","Stick/TIG Welder":"/stɪk/ · /tɪɡ/ · /ˈwɛldɚ/","Welding Accessories":"/ˈwɛldɪŋ əkˈsɛsəriz/","Theodolite":"/θiˈɑːdəlaɪt/","Self-Retracting Lifeline":"/sɛlf rɪˈtræktɪŋ ˈlaɪflaɪn/","Horizontal Lifeline":"/ˌhɔːrəˈzɑːntəl ˈlaɪflaɪn/","Drip Cover":"/drɪp ˈkʌvɚ/","Freight Out / Freight In":"/freɪt aʊt/ · /freɪt ɪn/","Tolls":"/toʊlz/","Fuel Surcharge":"/ˈfjuːəl ˈsɝːtʃɑːrdʒ/","Permits (IDOT / Tollway / Kankakee)":"/ˈpɝːmɪts/ · /aɪ ˈdɑːt/ · /ˈtoʊlweɪ/ · /ˈkæŋkəki/","LP Service Handling Fee":"/ɛl piː ˈsɝːvɪs ˈhændlɪŋ fiː/","Environ/Hazmat/Disposal Fee":"/ɪnˈvaɪrən/ · /ˈhæzmæt/ · /dɪˈspoʊzəl fiː/","Transportation Surcharge":"/ˌtrænspɚˈteɪʃən ˈsɝːtʃɑːrdʒ/","Delivery Charge / Pickup Charge":"/dɪˈlɪvəri tʃɑːrdʒ/ · /ˈpɪkʌp tʃɑːrdʒ/","Tractor Driver RT":"/ˈtræktɚ ˈdraɪvɚ/ · /ɑːr tiː/","Ticket #":"/ˈtɪkɪt ˈnʌmbɚ/","Union Walk-Out":"/ˈjuːnjən ˈwɔːk aʊt/","CSTAX":"/siː ɛs tæks/","DLPKSRCHG":"(代碼,逐字母讀)","Fuel Convenience Charge":"/ˈfjuːəl kənˈviːniəns tʃɑːrdʒ/","Customer Responsibility Billing":"/ˈkʌstəmɚ rɪˌspɑːnsəˈbɪləti ˈbɪlɪŋ/","Propane Refill":"/ˈproʊpeɪn ˈriːfɪl/","Flatbed Truck":"/ˈflætbɛd trʌk/","Air Skates":"/ɛr skeɪts/","Scissor Lift":"/ˈsɪzɚ lɪft/","Articulating Boom Lift":"/ɑːrˈtɪkjəleɪtɪŋ buːm lɪft/","Telescopic Boom Lift":"/ˌtɛləˈskɑːpɪk buːm lɪft/","Vertical Mast Lift":"/ˈvɜːrtɪkəl mæst lɪft/","Telehandler":"/ˈtɛlihændlɚ/","Forklift":"/ˈfɔːrklɪft/","Rough Terrain Forklift":"/rʌf təˈreɪn ˈfɔːrklɪft/","Pallet Jack":"/ˈpælət dʒæk/","Hand Truck / Dolly":"/hænd trʌk/ · /ˈdɑːli/","Chain Hoist":"/tʃeɪn hɔɪst/","Mobile Crane":"/ˈmoʊbəl kreɪn/","Skid Steer Loader":"/skɪd stɪr ˈloʊdɚ/","Compact Track Loader":"/kəmˈpækt træk ˈloʊdɚ/","Mini Excavator":"/ˈmɪni ˈɛkskəveɪtɚ/","Backhoe Loader":"/ˈbækhoʊ ˈloʊdɚ/","Bulldozer / Dozer":"/ˈbʊldoʊzɚ/ · /ˈdoʊzɚ/","Wheel Loader":"/wiːl ˈloʊdɚ/","Site Dumper":"/saɪt ˈdʌmpɚ/","Plate Compactor":"/pleɪt kəmˈpæktɚ/","Jumping Jack (Rammer)":"/ˈdʒʌmpɪŋ dʒæk/ (/ˈræmɚ/)","Smooth Drum Roller":"/smuːð drʌm ˈroʊlɚ/","Concrete Mixer":"/ˈkɑːnkriːt ˈmɪksɚ/","Concrete Saw":"/ˈkɑːnkriːt sɔː/","Power Trowel":"/ˈpaʊɚ ˈtraʊəl/","Concrete Vibrator":"/ˈkɑːnkriːt ˈvaɪbreɪtɚ/","Jackhammer / Breaker":"/ˈdʒækhæmɚ/ · /ˈbreɪkɚ/","Generator":"/ˈdʒɛnəreɪtɚ/","Light Tower":"/laɪt ˈtaʊɚ/","Air Compressor":"/ɛr kəmˈprɛsɚ/","Welder":"/ˈwɛldɚ/","Pressure Washer":"/ˈprɛʃɚ ˈwɑːʃɚ/","Trash Pump":"/træʃ pʌmp/","Dehumidifier":"/ˌdiːhjuːˈmɪdɪfaɪɚ/","Air Mover":"/ɛr ˈmuːvɚ/","Portable Heater":"/ˈpɔːrtəbəl ˈhiːtɚ/","Scaffolding":"/ˈskæfoʊldɪŋ/","Trench Shoring":"/trɛntʃ ˈʃɔːrɪŋ/","Temporary Fence":"/ˈtɛmpəˌrɛri fɛns/","Portable Toilet":"/ˈpɔːrtəbəl ˈtɔɪlət/","Dumpster / Roll-off":"/ˈdʌmpstɚ/ · /ˈroʊl ɔːf/","Daily / Weekly / 4-Week Rate":"/ˈdeɪli/ · /ˈwiːkli/ · /fɔːr wiːk reɪt/","Delivery & Pickup":"/dɪˈlɪvəri ænd ˈpɪkʌp/","Damage Waiver":"/ˈdæmɪdʒ ˈweɪvɚ/","Security Deposit":"/sɪˈkjʊrəti dɪˈpɑːzɪt/","Certificate of Insurance (COI)":"/sɚˈtɪfɪkət əv ɪnˈʃʊrəns/","Fuel Charge":"/ˈfjuːəl tʃɑːrdʒ/","Cleaning Fee":"/ˈkliːnɪŋ fiː/","Operator Certification":"/ˈɑːpəreɪtɚ ˌsɝːtɪfɪˈkeɪʃən/","Union (Local) / IUOE":"/ˈjuːnjən ˈloʊkəl/ · /aɪ juː oʊ iː/","Union Operator / Operating Engineer":"/ˈjuːnjən ˈɑːpəreɪtɚ/ · /ˈɑːpəreɪtɪŋ ˌɛndʒɪˈnɪr/","Prevailing Wage":"/prɪˈveɪlɪŋ weɪdʒ/","Jurisdiction":"/ˌdʒʊrɪsˈdɪkʃən/","Rental Agreement":"/ˈrɛntəl əˈɡriːmənt/","Hour Meter":"/aʊɚ ˈmiːtɚ/","Capacity (lbs)":"/kəˈpæsəti/ · /paʊndz/"};
+function say(t,r){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\//g,", ").replace(/&/g,"and").replace(/lbs/g,"pounds"));u.lang="en-US";u.rate=parseFloat(r)||0.9;const v=s.getVoices().find(x=>x.lang==="en-US");if(v)u.voice=v;s.speak(u)}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)say(b.dataset.s,b.dataset.r)});
+const cats=["全部",...new Set(D.map(d=>d[0]))];let cat="全部";
+const $=id=>document.getElementById(id);
+function chips(){$("chips").innerHTML="";cats.forEach(c=>{const b=document.createElement("button");b.textContent=c;if(c===cat)b.className="on";b.onclick=()=>{cat=c;chips();draw()};$("chips").appendChild(b)})}
+function draw(){const q=$("q").value.trim().toLowerCase();
+const r=D.filter(d=>(cat==="全部"||d[0]===cat)&&(!only||d[5]==1)&&(!only2||d[5]==2)&&(!q||d.join(" ").toLowerCase().includes(q)));
+$("grid").innerHTML=r.length?r.map(d=>`<div class="c"><div class="ic">${d[3]}${d[5]==1?' <span class="bd">已租過</span>':d[5]==2?' <span class="bd b2">耗材/工具</span>':''}</div><div class="en">${d[1]}</div><div class="ipa">${P[d[1]]||""}</div><div class="sp"><button data-s="${d[1]}" data-r="0.9">🔊 發音</button><button data-s="${d[1]}" data-r="0.5">🐢 慢速</button></div><div class="zh">${d[2]}</div><div class="nt">${d[4]}</div></div>`).join(""):'<div class="empty">找不到符合的項目</div>';
+$("terms").innerHTML=T.filter(t=>!q||t.join(" ").toLowerCase().includes(q)).map(t=>`<tr><td>${t[0]}<div class="ipa">${P[t[0]]||""}</div><button data-s="${t[0]}" data-r="0.9">🔊</button> <button data-s="${t[0]}" data-r="0.5">🐢</button></td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join("")}
+const S=[
+["SS","Side Shift","側移器","/saɪd ʃɪft/"],
+["FP","Fork Positioner","貨叉調距器","/fɔːrk pəˈzɪʃənɚ/"],
+["TSU","Triple Stage Upright","三節式門架","/ˈtrɪpəl steɪdʒ ˈʌpraɪt/"],
+["2 STAGE","Two Stage Mast","兩節式門架","/tuː steɪdʒ mæst/"],
+["QUAD","Quad Mast","四節式門架","/kwɑːd mæst/"],
+["LP / LPG","Liquefied Petroleum Gas","液化石油氣(丙烷)","/ˈlɪkwɪfaɪd pəˈtroʊliəm ɡæs/"],
+["D/F","Dual Fuel","雙燃料(汽油 / LPG)","/ˈduːəl ˈfjuːəl/"],
+["DSL","Diesel","柴油","/ˈdiːzəl/"],
+["NM TIRES","Non-Marking Tires","不留痕輪胎(室內用)","/nɑːn ˈmɑːrkɪŋ taɪrz/"],
+["PNEU","Pneumatic Tires","充氣輪胎","/nuːˈmætɪk taɪrz/"],
+["FKS / FRKS / FK","Forks","貨叉","/fɔːrks/"],
+["STD","Standard","標準型","/ˈstændɚd/"],
+["CC/CV","Constant Current, Constant Voltage","恆流 / 恆壓(焊機模式)","/ˈkɑːnstənt ˈkɝːənt/ · /ˈkɑːnstənt ˈvoʊltɪdʒ/"],
+["CFM / PSI","Cubic Feet per Minute, Pounds per Square Inch","立方英尺/分鐘、磅/平方英寸","/ˈkjuːbɪk fiːt pɚ ˈmɪnɪt/"],
+["SER#","Serial Number","序號","/ˈsɪriəl ˈnʌmbɚ/"],
+["DEALER ID","Dealer I D","經銷商編號","/ˈdiːlɚ aɪ diː/"],
+["RT","Round Trip","來回","/raʊnd trɪp/"],
+["CUST UNIT","Customer Unit","客戶自有機具","/ˈkʌstəmɚ ˈjuːnɪt/"],
+["JLG","J L G","JLG 升降機品牌","/dʒeɪ ɛl dʒiː/"],
+["SKYJ","Skyjack","Skyjack 升降機","/ˈskaɪdʒæk/"],
+["GEN","Genie","Genie 升降機","/ˈdʒiːni/"],
+["SNOR","Snorkel","Snorkel 升降機","/ˈsnɔːrkəl/"],
+["HYST","Hyster","Hyster 堆高機","/ˈhaɪstɚ/"],
+["TOY","Toyota","豐田堆高機","/toʊˈjoʊtə/"],
+["HYU","Hyundai","現代堆高機","/ˈhʌndeɪ/"],
+["CLRK","Clark","Clark 堆高機","/klɑːrk/"],
+["UNIC","UniCarriers","UniCarriers 堆高機","/ˈjuːnikæriɚz/"],
+["VER","Versa Lift","Versa Lift 堆高機","/ˈvɝːsə lɪft/"],
+["HOIS","Hoist","Hoist 堆高機","/hɔɪst/"],
+["BRO","Broderson","Broderson 起重機","/ˈbroʊdɚsən/"],
+["Leica","Leica","徠卡測量儀器","/ˈlaɪkə/"],
+["Miller","Miller","Miller 焊機","/ˈmɪlɚ/"],
+["Club Car","Club Car","Club Car 球車","/klʌb kɑːr/"],
+["SDS-Plus / SDS-Max","S D S Plus, S D S Max","SDS 插銷式鑽柄(Plus 較小、Max 較大)","/ɛs diː ɛs plʌs/ · /ɛs diː ɛs mæks/"],
+["CGA","Compressed Gas Association","壓縮氣體協會(鋼瓶接頭規格,如 CGA 790 丙烷、CGA 580 氬氣)","/kəmˈprɛst ɡæs əˌsoʊsiˈeɪʃən/"],
+["NPT / NPTF","National Pipe Taper","美式錐管螺紋","/ˈnæʃənəl paɪp ˈteɪpɚ/"],
+["GHT","Garden Hose Thread","水管螺紋","/ˈɡɑːrdən hoʊz θrɛd/"],
+["AWG","American Wire Gauge","美國線規","/əˈmɛrɪkən waɪr ɡeɪdʒ/"],
+["NRR","Noise Reduction Rating","降噪值(耳塞)","/nɔɪz rɪˈdʌkʃən ˈreɪtɪŋ/"],
+["IC#","Asset Number","租賃資產編號(我的推測)","/ˈæsɛt ˈnʌmbɚ/"],
+["Hilti","Hilti","喜利得(鑽頭、植筋工具,HIT / TE / SPX 開頭)","/ˈhɪlti/"],
+["Milwaukee","Milwaukee","美沃奇(M18 電動工具)","/mɪlˈwɔːki/"],
+["DeWalt","DeWalt","得偉(20V 電動工具)","/ˈdiːwɔːlt/"],
+["Enerpac","Enerpac","Enerpac 油壓工具","/ˈɛnɚpæk/"],
+["Airgas","Airgas","Airgas 氣體供應商","/ˈɛrɡæs/"],
+["Grainger","Grainger","固安捷(G 開頭料號,我的推測)","/ˈɡreɪndʒɚ/"],
+["McMaster-Carr","McMaster Carr","麥克馬斯特(如 7353T516,我的推測)","/mɪkˈmæstɚ kɑːr/"],
+["Lincoln","Lincoln Electric","林肯焊機(Ranger 305)","/ˈlɪŋkən ɪˈlɛktrɪk/"],
+["Igloo","Igloo","Igloo 冰桶","/ˈɪɡluː/"]
+];
+function drawS(){const q=$("q").value.trim().toLowerCase();$("specs").innerHTML=S.filter(s=>!q||s.join(" ").toLowerCase().includes(q)).map(s=>`<tr><td><b>${s[0]}</b></td><td>${s[1]}<div class="ipa">${s[3]}</div><button data-s="${s[1]}" data-r="0.9">🔊</button> <button data-s="${s[1]}" data-r="0.5">🐢</button></td><td>${s[2]}</td></tr>`).join("")}
+$("ob").onclick=()=>{only=!only;only2=false;$("ob").className=only?"on":"";$("ob2").className="";draw()};
+$("ob2").onclick=()=>{only2=!only2;only=false;$("ob2").className=only2?"on":"";$("ob").className="";draw()};
+$("q").oninput=()=>{draw();drawS()};chips();draw();drawS();
+</script></body></html>
