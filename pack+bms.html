@@ -32,8 +32,12 @@ th,td{border:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}
 </head>
 <body>
 <main>
-<h1>動力／儲能 PACK 組裝設備順序<small>Power &amp; ESS Battery PACK Assembly Equipment Sequence — 圖文對照 Illustrated, 中英對照 Bilingual · + BMS 流程 · 廠房佈局 · 術語對照</small></h1><nav class="nv"><a href="#flow">PACK 流程</a><a href="#bms">BMS 流程</a><a href="#plan">廠房佈局</a><a href="#gloss">術語對照</a></nav>
+<h1>動力／儲能 PACK 組裝設備順序<small>Power &amp; ESS Battery PACK Assembly Equipment Sequence — 圖文對照 Illustrated, 中英對照 Bilingual · + BMS 流程 · 廠房佈局 · 術語對照</small></h1><nav class="nv"><a href="#mod">PACK 流程（模組線＋總裝）</a><a href="#bms">BMS 流程</a><a href="#plan">廠房佈局</a><a href="#gloss">術語對照</a></nav>
 <p class="note">依行業通用產線整理（模組→PACK→下線），示意圖為簡化圖示。各家設備商（如巨一科技 JEE 之電池智能裝測生產線）的工站數量與順序依客戶方案而異，請以實際方案為準。南實科技官網當時無法讀取，故未引用其內容。<br>Generalised industry flow; icons are schematic. Actual stations vary by supplier and project (e.g. JEE battery assembly &amp; test lines). The Nanshi website could not be accessed, so none of its content is cited.</p>
+<h2 class="sec" id="mod" style="margin-top:20px">PACK 流程｜一、模組線安裝調試工站 <span>PACK Flow — Part 1: Module Line Installation &amp; Commissioning Stations (28 stations)</span></h2>
+<p class="note">依 28 站清單整理，完成模組後進入第二部分 PACK 總裝。<br>Based on the 28-station list; finished modules go on to Part 2, PACK assembly.</p>
+<div class="tw"><table id="mt"></table></div>
+<h2 class="sec" id="pk">PACK 流程｜二、PACK 總裝線 <span>PACK Flow — Part 2: PACK Assembly Line (12 stations)</span></h2>
 <ol class="flow" id="flow"></ol>
 <div id="cards"></div>
 <h2 style="margin-top:28px">動力 vs 儲能 差異 <span>Power vs ESS differences</span></h2>
@@ -44,6 +48,7 @@ th,td{border:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}
 <tr><td>熱管理 Thermal</td><td>水冷板為主<br>Mainly liquid cooling plate</td><td>風冷或液冷，另加消防、溫控單元<br>Air/liquid cooling plus fire-suppression &amp; HVAC</td></tr>
 <tr><td>測試 Test</td><td>氣密、絕緣耐壓、EOL 充放電、BMS 通訊<br>Leak, hi-pot, EOL cycling, BMS comms</td><td>增加系統聯調、EMS／PCS 通訊測試<br>Adds system integration, EMS/PCS comms</td></tr>
 </table></div>
+<style>.pb{height:10px;background:var(--ic);border-radius:6px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--ac);width:0}.ph td{background:var(--ic);font-weight:700;color:var(--ac)}#mt select{font:inherit;font-size:.82rem;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:2px 4px}</style>
 <h2 class="sec" id="bms">BMS 製造流程 <span>BMS Manufacturing Flow (PCBA → finished BMS)</span></h2>
 <p class="note">對照 4F 平面圖中的「分板機、ICT、FCT、塗覆線、組裝線、EOL、AVI、打包區」標示整理；BMS 一線／二線的設備名稱圖面過小無法辨識，故順序為通用推斷，請以實際工藝為準。<br>Mapped to the labels on the 4F plan (depaneling, ICT, FCT, coating, assembly, EOL, AVI, packing). Station names on BMS Line 1/2 are too small to read, so the order is a generic inference.</p>
 <ol class="flow" id="flow2"></ol><div id="cards2"></div>
@@ -104,6 +109,43 @@ const B=[
 ["貼標追溯與打包","Labeling, Traceability & Packing","貼二維碼、資料上傳 MES，裝箱至打包區。","Applies QR labels, uploads data to MES, packs in the packing area.","M8 18l16-8 16 8v18L24 44 8 36zM8 18l16 8 16-8M24 26v18"]];
 const f2=document.getElementById('flow2'),c2=document.getElementById('cards2');
 B.forEach((s,i)=>{const n=i+1;f2.insertAdjacentHTML('beforeend',`<li><a href="#b${n}">${s[0]}<br><small>${s[1]}</small></a></li>`);c2.insertAdjacentHTML('beforeend',`<section class="card" id="b${n}"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${s[4]}"/></svg><span class="no">#${n}</span></div><div><h2>${s[0]}<span>${s[1]}</span></h2><div class="cols"><p><b>作用｜</b>${s[2]}</p><p><b>Function｜</b>${s[3]}</p></div></div></section>`);});
+const M=[['A. 電芯處理','Cell Handling',[
+['電芯上線','Cell Loading','電芯由料盤或來料線上線至產線。','Cells are fed onto the line from trays or incoming conveyors.'],
+['電芯掃碼','Cell Barcode Scanning','讀取電芯二維碼，綁定追溯資料。','Reads the cell QR code to bind traceability data.'],
+['電芯 OCV','Cell OCV Test','測開路電壓（常含內阻），篩選並分檔。','Measures open-circuit voltage (often with IR) for screening and grading.'],
+['電芯貼膠及撕膠','Cell Tape Application & Film Peeling','貼雙面膠並撕除離型膜，供電芯相互黏接。','Applies double-sided adhesive and peels the release film for cell bonding.'],
+['電芯滾膠','Cell Roller Pressing','以滾輪壓實膠帶，確保貼合無氣泡。','Roller-presses the tape to ensure bubble-free adhesion.'],
+['電芯二次撕膠','Secondary Film Peeling','撕除殘留保護膜。','Removes any remaining protective film.'],
+['電芯二次撕膠檢測','Secondary Peel Inspection','視覺確認保護膜已完全撕除。','Vision check that the film is fully removed.'],
+['電芯 NG 替換','NG Cell Replacement','將不良電芯剔除並補入良品。','Rejects defective cells and substitutes good ones.']]],
+['B. 模組成型','Module Forming',[
+['電芯堆疊','Cell Stacking','按極性與順序堆疊電芯。','Stacks cells in the specified order and polarity.'],
+['端板安裝','End Plate Installation','安裝兩端端板，作為模組壓緊與固定結構。','Fits the end plates that clamp and fix the stack.'],
+['中隔板清洗塗膠','Mid-Divider Cleaning & Gluing','清潔中隔板並塗膠，用於隔熱、絕緣與固定。','Cleans and glues the divider used for insulation and fixation.'],
+['擠壓整形','Compression & Shaping','加壓整形，控制模組尺寸與預緊力。','Presses the stack to control module size and preload.'],
+['側板安裝','Side Plate Installation','安裝側板並與端板連接，鎖定模組。','Fits the side plates and joins them to the end plates.']]],
+['C. 入箱與箱體處理','Boxing & Housing Prep',[
+['模組入箱','Module-to-Box Loading','將模組放入箱體指定位置。','Places the module into the pack housing.'],
+['箱體預處理','Housing Pre-treatment','清潔與除塵，檢查箱體狀態。','Cleans, de-dusts and checks the housing.'],
+['箱體等離子清洗','Housing Plasma Cleaning','等離子活化表面，提升膠水附著力。','Plasma-activates the surface for better adhesion.'],
+['箱體塗膠','Housing Gluing','塗導熱或結構膠，固定模組並導熱。','Applies thermal/structural adhesive to fix and cool the module.']]],
+['D. 極柱與焊接','Terminals & Welding',[
+['極柱尋址','Terminal Locating','視覺定位極柱位置，引導清洗與焊接。','Vision-locates terminals to guide cleaning and welding.'],
+['極柱清洗','Terminal Cleaning','清除氧化與污染，保證焊接品質。','Removes oxide and contamination before welding.'],
+['CCS 安裝','CCS (Cells Contact System) Installation','安裝集成母排與採樣的連接系統（銅鋁排、FPC 等）。','Installs the integrated busbar and sensing assembly.'],
+['雷射焊接','Laser Welding','將 CCS 母排與極柱雷射焊接，形成電氣串並聯。','Laser-welds busbars to terminals to form the circuit.'],
+['焊後檢測','Post-Weld Inspection','檢查焊縫外觀、熔深或電阻，判定焊接合格。','Checks weld appearance, penetration or resistance.']]],
+['E. 測試與總裝','Test & Final Assembly',[
+['模組 EOL 測試','Module EOL Test','電壓、內阻、絕緣與採樣通訊等下線檢測。','End-of-line test of voltage, resistance, insulation and sensing.'],
+['半成品組裝','Semi-finished Assembly','安裝線束、電氣件等，完成電氣連接。','Installs harnesses and electrical parts.'],
+['箱蓋定扭','Cover Torque Fastening','上蓋並按設定扭矩鎖緊，記錄數據。','Fits the cover and tightens to torque with data logged.'],
+['成品組裝','Finished Pack Assembly','完成外部附件、標識等最終裝配。','Final fitting of external parts and labels.']]],
+['F. 系統','Systems',[
+['MES','Manufacturing Execution System','生產排程、追溯、工藝參數與品質資料管理。','Production control, traceability, process and quality data.'],
+['AGV','Automated Guided Vehicle','自動搬運模組、箱體與成品於工站間。','Moves modules, housings and packs between stations.']]]];
+const mt=document.getElementById('mt');let mh='<tr><th>#</th><th>工站 Station</th><th>作用 Function</th></tr>',n=0;
+M.forEach(p=>{mh+=`<tr class="ph"><td colspan="3">${p[0]} · ${p[1]}</td></tr>`;p[2].forEach(s=>{n++;mh+=`<tr><td>${n}</td><td><b>${s[0]}</b><br><small>${s[1]}</small></td><td>${s[2]}<br><small>${s[3]}</small></td></tr>`;});});
+mt.innerHTML=mh;
 const G=`電池層級|電芯|Cell
 電池層級|模組|Module
 電池層級|電池包|Battery Pack
@@ -167,7 +209,15 @@ BMS 與電氣|功率轉換系統|Power Conversion System (PCS)
 系統與認證|製造執行系統|Manufacturing Execution System (MES)
 系統與認證|節拍|Takt / Cycle Time
 系統與認證|商品驗證登錄|VPC (Verification of Product Conformity)
-系統與認證|CNS 62619|CNS 62619 (industrial Li-ion safety)`.split('\n').map(l=>l.split('|'));
+系統與認證|CNS 62619|CNS 62619 (industrial Li-ion safety)
+模組產線|極柱|Terminal / Pole
+模組產線|端板／側板|End Plate / Side Plate
+模組產線|中隔板|Mid-Divider
+模組產線|集成母排系統|CCS (Cells Contact System)
+模組產線|撕膠／滾膠|Film Peeling / Roller Pressing
+模組產線|擠壓整形|Compression Shaping
+模組產線|極柱尋址|Terminal Locating
+模組產線|焊後檢測|Post-Weld Inspection`.split('\n').map(l=>l.split('|'));
 const cats=['全部 All',...new Set(G.map(g=>g[0]))];let cur=cats[0];
 const ch=document.getElementById('chips'),gt=document.getElementById('gt'),q=document.getElementById('q');
 function draw(){const k=q.value.trim().toLowerCase();gt.innerHTML='<tr><th>分類</th><th>中文</th><th>English</th></tr>'+G.filter(g=>(cur===cats[0]||g[0]===cur)&&(!k||(g[1]+g[2]).toLowerCase().includes(k))).map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('');ch.innerHTML=cats.map(x=>`<button class="${x===cur?'on':''}" data-c="${x}">${x}</button>`).join('');}
