@@ -73,7 +73,7 @@ th,td{border:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}
 <h2 class="sec" id="gloss">術語對照 <span>Glossary 中英分類</span></h2>
 <input id="q" placeholder="搜尋 Search 中文／English…"><div class="ch" id="chips"></div>
 <div class="tw"><table id="gt"></table></div>
-<p class="note">資料參考：巨一科技（JEE）電池智能裝測線、安徽銳能（BMS／IME／PACK、EOL、充放電、ICT＋FCT 整線）、辰熙精密（電芯檢測→模組→電池架→貨櫃；BMS 符合 CNS 62619、VPC）、Truewin（Cell→Pack→Rack→Container→EMS）、清研精準（EOL／HIL／BIL 測試與數據）。南實科技官網無法讀取。<br>Sources: JEE, Rineng, Aurosi, Truewin, Tsing Standard websites; Nanshi site unreachable.</p>
+<p class="note">資料參考：巨一科技（JEE）電池智能裝測線、安徽銳能（BMS／IME／PACK、EOL、充放電、ICT＋FCT 整線）、辰熙精密（電芯檢測→模組→電池架→貨櫃；BMS 符合 CNS 62619、VPC）、Truewin（Cell→Pack→Rack→Container→EMS）、清研精準（EOL／HIL／BIL 測試與數據）、力高新能（BMS 產品架構、熱管理與消防）、高特電子（儲能 BMS、主動均衡）。南實科技官網無法讀取。<br>Sources: JEE, Rineng, Aurosi, Truewin, Tsing Standard, Ligoo, Gold Electronics websites; Nanshi site unreachable.</p>
 </main>
 <script>
 const S=[
@@ -217,7 +217,39 @@ BMS 與電氣|功率轉換系統|Power Conversion System (PCS)
 模組產線|撕膠／滾膠|Film Peeling / Roller Pressing
 模組產線|擠壓整形|Compression Shaping
 模組產線|極柱尋址|Terminal Locating
-模組產線|焊後檢測|Post-Weld Inspection`.split('\n').map(l=>l.split('|'));
+模組產線|焊後檢測|Post-Weld Inspection
+BMS 產品與系統|動力 BMS|Traction BMS
+BMS 產品與系統|儲能 BMS|ESS BMS
+BMS 產品與系統|總控單元 BAU|Array-level master controller (BAU)
+BMS 產品與系統|簇控單元 BPU|Pack/cluster-level controller (BPU)
+BMS 產品與系統|從控單元 BMU|Slave / Monitoring Unit (BMU)
+BMS 產品與系統|主動均衡／被動均衡|Active / Passive Balancing
+BMS 產品與系統|電池斷開單元 BDU|Battery Disconnect Unit (BDU)
+BMS 產品與系統|配電單元 PDU|Power Distribution Unit (PDU)
+BMS 產品與系統|智能車載終端 T-BOX|Telematics Box (T-BOX)
+BMS 產品與系統|整車域控制器 VDC|Vehicle Domain Controller (VDC)
+BMS 產品與系統|戴職控制器 VCU|Vehicle Control Unit (VCU)
+BMS 產品與系統|戶儲／工商業儲能|Residential / C&I Energy Storage
+BMS 產品與系統|逆變器|Inverter
+BMS 產品與系統|熱管理系統|Thermal Management System (TMS)
+BMS 產品與系統|液冷溫控機組|Liquid-Cooling Temperature Control Unit
+BMS 產品與系統|儲能消防|ESS Fire Protection
+BMS 產品與系統|氣溶膠傳感器|Aerosol Sensor
+BMS 產品與系統|氣體排風裝置|Gas Exhaust Device
+BMS 產品與系統|功能安全|Functional Safety
+BMS 產品與系統|車規級品質體系 IATF 16949|IATF 16949 (automotive quality)
+BMS 產品與系統|CNAS 實驗室認可|CNAS Laboratory Accreditation
+BMS 產品與系統|分散式電池管理系統|Distributed BMS
+BMS 產品與系統|雙向主動均衡|Bidirectional Active Balancing
+BMS 產品與系統|主動均衡晶片|Active Balancing Chip
+BMS 產品與系統|高速級聯 BMS|High-Speed Cascaded BMS
+BMS 產品與系統|三級架構|Three-Level Architecture
+BMS 產品與系統|高壓級聯儲能|High-Voltage Cascaded ESS
+BMS 產品與系統|電源側／電網側儲能|Generation-side / Grid-side ESS
+BMS 產品與系統|工商業儲能櫃|C&I ESS Cabinet
+BMS 產品與系統|微電網|Microgrid
+BMS 產品與系統|SOX 狀態診斷|SOX (SOC/SOH/SOP) State Diagnosis
+BMS 產品與系統|能源數據服務平台|Energy Data Service Platform`.split('\n').map(l=>l.split('|'));
 const cats=['全部 All',...new Set(G.map(g=>g[0]))];let cur=cats[0];
 const ch=document.getElementById('chips'),gt=document.getElementById('gt'),q=document.getElementById('q');
 function draw(){const k=q.value.trim().toLowerCase();gt.innerHTML='<tr><th>分類</th><th>中文</th><th>English</th></tr>'+G.filter(g=>(cur===cats[0]||g[0]===cur)&&(!k||(g[1]+g[2]).toLowerCase().includes(k))).map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('');ch.innerHTML=cats.map(x=>`<button class="${x===cur?'on':''}" data-c="${x}">${x}</button>`).join('');}
